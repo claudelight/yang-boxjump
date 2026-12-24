@@ -2,7 +2,12 @@
 (function(){
 const Q=new URLSearchParams(location.search);
 const cv=document.getElementById('c');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+// 로딩·오류 안내
+const LD=document.getElementById('load');
+function loadMsg(t,fail){if(!LD)return;LD.hidden=false;LD.classList.toggle('fail',!!fail);LD.innerHTML='<div>'+t+'</div>'+(fail?'<button id="reloadBtn" type="button">새로고침</button>':'');
+ const b=document.getElementById('reloadBtn');if(b)b.onclick=()=>location.reload()}
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true});if(!R.getContext())throw new Error('no gl')}
+catch(e){loadMsg('이 브라우저에서는 3D 화면을 열 수 없어요.<br><small>최신 Chrome이나 Safari로 열어 주세요.</small>',true);return}
 R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
 R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.VSMShadowMap;
 const S=new THREE.Scene();
@@ -126,7 +131,9 @@ const BW=.62*U*.95,BX=.62,BZ=.35;
 const box=new THREE.Group();box.position.set(BX,0,BZ);box.rotation.y=-.22;S.add(box);
 const boxBlob=blob(BW*1.7,BW*1.5);boxBlob.position.set(BX+.04,.006,BZ+.03);
 const plyM=M('#e2c49b',.95),plyEdge=M('#cfae82',.95),limeM=M('#c3e64a',.85),holeM=M('#7d5631');
-function buildBox(hcm){while(box.children.length)box.remove(box.children[0]);const h=hcm*CM;
+function buildBox(hcm){// 이전 박스의 geometry 해제 (공유 geometry는 한 번만, 재질은 공유라 해제하지 않음)
+ const geos=new Set();box.traverse(o=>{if(o.isMesh&&o.geometry)geos.add(o.geometry)});
+ while(box.children.length)box.remove(box.children[0]);geos.forEach(g=>g.dispose());const h=hcm*CM;
  const body=cast(rbox(BW,h,BW,.075,plyM));body.position.y=h/2;box.add(body);
  // 아래 가장자리를 조금 진하게: 두께감
  const base=rbox(BW*1.004,.035,BW*1.004,.02,plyEdge);base.position.y=.018;box.add(base);
@@ -138,7 +145,7 @@ function buildBox(hcm){while(box.children.length)box.remove(box.children[0]);con
  const h1=new THREE.Mesh(hg,holeM);h1.position.set(0,hy,BW/2+.001);box.add(h1);
  const h2=new THREE.Mesh(hg,holeM);h2.rotation.y=Math.PI/2;h2.position.set(BW/2+.001,hy,0);box.add(h2);
  // 옆 눈금자: 10cm마다 눈금, 지금 높이는 라임
- warmTo=hcm>=95?1:0;if(still){warm=warmTo;applyLight(warm)}
+ warmTo=0;if(still){warm=warmTo;applyLight(warm)}
  document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===hcm));
  }
 
@@ -152,7 +159,9 @@ new THREE.GLTFLoader().load(window.SHEEP_URL||'limeyang.glb',g=>{sheep=g.scene;
   if(/eyehl/.test(n)){p={color:0xffffff,emissive:0xffffff,emissiveIntensity:.65,roughness:.3};o.castShadow=false}
   o.material=new THREE.MeshStandardMaterial(p);if(p.vertexColors)sheepMats.push(o.material)});
  sheep.scale.setScalar(U);sheep.position.set(-.62,0,.4);sheep.rotation.y=Math.PI/4;S.add(sheep);
- sheepBlob.position.set(-.6,.006,.42);done()});
+ sheepBlob.position.set(-.6,.006,.42);done()},
+ e=>{if(e.lengthComputable&&e.total)loadMsg('라임양 불러오는 중… '+Math.min(99,Math.round(e.loaded/e.total*100))+'%');else loadMsg('라임양 불러오는 중… '+(e.loaded/1048576).toFixed(1)+'MB')},
+ err=>{console.error(err);loadMsg('라임양을 불러오지 못했어요.<br><small>인터넷 연결을 확인하고 새로고침해 주세요.</small>',true)});
 
 // ---------- 조명 적용 ----------
 function lightSum(t){return LC(t.key).multiplyScalar(t.keyI).add(LC(t.hemiSky).multiplyScalar(DAY.hemiI*.6))}
