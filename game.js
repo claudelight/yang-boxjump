@@ -220,9 +220,9 @@ function pose(now){const H=RIG.home,CHH=F.U,BWH=F.BW/2,topY=(S?S.h:30)*F.CM+.04,
   if(t>T_POSE+120&&S.i<HEIGHTS.length-1)P.fade=ease((t-T_POSE-120)/T_FADE);return P}
  if(J.r==='weak'){// 발굽이 앞 모서리에 걸림 → 그 발을 축으로 뒤로 기울며 팔이 확 벌어짐 → 엉덩방아
   const s=t*.6;P.mouthO=1;P.eyeW=1.3;P.piv=.22;// 앞발(박스 쪽)을 축으로 회전
-  if(!a.fx){a.fx=1;bonk(V(edge,topY+.02,BZ+.25));SND.bonk()}
-  if(s<120){P.y=topY-.17*CHH;P.x=edge-.11;P.tilt=.07;P.side=lerp(.35,2.0,ease(s/50));P.fwd=-1.3;P.sy=.93;P.sx=1.04;P.legR=-.42;P.legL=.3;P.mouthO=2;P.eyeW=1.3;return P}// 발끝이 앞면·윗면 경계에 걸림// 앞발굽을 모서리에 걸친 채 멈칫// 발굽이 모서리에 걸린 채 멈칫
-  if(s<400){const w=(s-120)/280;P.y=topY-.17*CHH*(1-w);P.x=edge-.11+.06*w;P.legR=-.42*(1-w);P.legL=.3*(1-w);P.tilt=.08+.32*ease(w)+.06*Math.sin(s/30);P.side=1.9+.5*Math.sin(s/26);P.fwd=-1.8;return P}
+  if(!a.fx){a.fx=1;bonk(V(edge-.04,topY+.12,BZ+.3));SND.bonk()}// 별은 발굽보다 살짝 위·앞에서 터져 발굽을 가리지 않게
+  if(s<120){P.y=topY-.07*CHH;P.x=edge-.16;P.tilt=.07;P.side=lerp(.35,2.0,ease(s/50));P.fwd=-1.3;P.sy=.93;P.sx=1.04;P.legR=-.62;P.legL=.3;P.mouthO=2;P.eyeW=1.3;return P}// 발끝이 앞면·윗면 경계에 걸림// 앞발굽을 모서리에 걸친 채 멈칫// 발굽이 모서리에 걸린 채 멈칫
+  if(s<400){const w=(s-120)/280;P.y=topY-.07*CHH*(1-w);P.x=edge-.16+.09*w;P.legR=-.62*(1-w);P.legL=.3*(1-w);P.tilt=.08+.32*ease(w)+.06*Math.sin(s/30);P.side=1.9+.5*Math.sin(s/26);P.fwd=-1.8;return P}
   const u=Math.min(1,(s-400)/240);P.piv=.22*(1-u);P.x=land[0]-.45*ease(u);P.y=lerp(topY,0,u*u);P.tilt=.4+.8*ease(u);P.fwd=-2.5;P.side=1.4;P.leg=-.6*ease(u);
   if(u>=1){const t2=s-640;P.tilt=.32+spring(t2,.2,90,40);P.sy=.95;P.sx=1.02;P.eye=.25;P.fwd=.1;P.side=.6;P.leg=-.5;
    if(!a.fx2){a.fx2=1;sweat(V(P.x,CHH*.95,BZ));SND.thud()}}return P}
